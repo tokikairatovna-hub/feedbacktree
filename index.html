@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback Game - Magic Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        /* Сиқырлы, ашық градиент */
+        background: linear-gradient(135deg, #e6fbff 0%, #fff0fd 100%);
+        text-align: center;
+        transition: background 0.8s ease;
+        overflow-x: hidden;
+        min-height: 100vh;
+    }
+
+    h1 {
+        margin-top: 25px;
+        font-size: 30px;
+        color: #4a148c; /* Күлгін түс - сиқырдың символы */
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        letter-spacing: 1px;
+    }
+
+    .container {
+        display: flex;
+        justify-content: center;
+        gap: 50px;
+        align-items: flex-end;
+        height: 50vh;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    .tree-block {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 220px;
+    }
+
+    .tree {
+        width: 180px;
+        height: 220px;
+        position: relative;
+    }
+
+    .trunk {
+        width: 26px;
+        height: 80px;
+        background: #6d4c41;
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 4px;
+        box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .crown {
+        width: 150px;
+        height: 150px;
+        background: #7ec850; /* Жарқын жасыл */
+        border-radius: 50%;
+        position: absolute;
+        bottom: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        overflow: hidden;
+        box-shadow: inset -10px -10px 20px rgba(0,0,0,0.15), 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .item {
+        position: absolute;
+        font-size: 26px;
+        /* Сиқырлы пайда болу анимациясы */
+        animation: magicPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        text-shadow: 0 0 5px rgba(255,255,255,0.8);
+    }
+
+    @keyframes magicPop {
+        0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+        50% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+        100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .btn {
+        margin-top: 15px;
+        padding: 15px;
+        border-radius: 15px;
+        font-size: 15px;
+        color: white;
+        cursor: pointer;
+        width: 100%;
+        border: none;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+        outline: none;
+    }
+
+    .btn:hover { 
+        transform: translateY(-4px) scale(1.02); 
+        box-shadow: 0 8px 20px rgba(0,0,0,0.2); 
+    }
+    
+    .btn:active { 
+        transform: translateY(-1px); 
+        box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+    }
+
+    .green { background: linear-gradient(145deg, #2ecc71, #27ae60); }
+    .yellow { background: linear-gradient(145deg, #f1c40f, #f39c12); color:#333; }
+    .red { background: linear-gradient(145deg, #e74c3c, #c0392b); }
+
+    .counter {
+        font-size: 24px;
+        font-weight: bold;
+        margin-top: 10px;
+        color: #34495e;
+        background: rgba(255,255,255,0.6);
+        padding: 2px 15px;
+        border-radius: 10px;
+    }
+
+    .result-section {
+        margin-top: 40px;
+        padding-bottom: 50px;
+    }
+
+    .percent {
+        font-size: 45px;
+        font-weight: bold;
+        color: #2c3e50;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .bar-container {
+        width: 70%;
+        max-width: 650px;
+        height: 22px;
+        background: rgba(255,255,255,0.6);
+        border-radius: 11px;
+        margin: 15px auto;
+        overflow: hidden;
+        border: 2px solid #fff;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(to right, #e74c3c, #f1c40f, #2ecc71);
+        transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: inset 0 2px 5px rgba(255,255,255,0.3);
+    }
+
+    .comment { 
+        font-size: 22px; 
+        font-weight: 600; 
+        margin-top: 15px;
+        color: #4a148c;
+    }
+    .details { font-size: 18px; margin-top: 8px; color: #666; font-weight: bold; }
+</style>
+</head>
+
+<body>
+
+<h1>✨ КЕРІ БАЙЛАНЫС / FEEDBACK ✨</h1>
+
+<div class="container">
+    <div class="tree-block">
+        <div class="tree">
+            <div class="crown" id="tree1"></div>
+            <div class="trunk"></div>
+        </div>
+        <div class="counter" id="count1">0</div>
+        <button class="btn green" onclick="addMagicFeedback(1, '🌸', 'tree1', 'count1')">
+            ✔ Бәрі түсінікті <br> Everything is clear
+        </button>
+    </div>
+
+    <div class="tree-block">
+        <div class="tree">
+            <div class="crown" id="tree2"></div>
+            <div class="trunk"></div>
+        </div>
+        <div class="counter" id="count2">0</div>
+        <button class="btn yellow" onclick="addMagicFeedback(2, '🍃', 'tree2', 'count2')">
+            ❓ Сұрағым бар <br> I have a question
+        </button>
+    </div>
+
+    <div class="tree-block">
+        <div class="tree">
+            <div class="crown" id="tree3"></div>
+            <div class="trunk"></div>
+        </div>
+        <div class="counter" id="count3">0</div>
+        <button class="btn red" onclick="addMagicFeedback(3, '🍂', 'tree3', 'count3')">
+            ✖ Түсініксіз <br> Not clear
+        </button>
+    </div>
+</div>
+
+<div class="result-section">
+    <div class="percent" id="result">0%</div>
+    <div class="bar-container">
+        <div class="bar" id="bar"></div>
+    </div>
+    <div class="comment" id="comment">Сиқырды күтіп тұрмыз...</div>
+    <div class="details" id="details">✔ 0 | ❓ 0 | ✖ 0</div>
+</div>
+
+<script>
+    // Ұпайларды сақтау нысаны
+    let scores = { c1: 0, c2: 0, c3: 0 };
+
+    // ✨ Жаңа сиқырлы дыбыс сілтемесі
+    const magicSoundUrl = "https://cdn.pixabay.com/download/audio/2022/03/19/audio_145b20677a.mp3?filename=magic-wand-sparkle-two-76957.mp3";
+
+    function playMagicSound() {
+        const audio = new Audio(magicSoundUrl);
+        audio.volume = 0.6; // Дыбыс қаттылығы (0.0 - 1.0)
+        
+        // Браузерлердің дыбысты бұғаттауын айналып өту
+        const playPromise = audio.play();
+
+        if (playPromise !== undefined) {
+            playPromise.catch(error => {
+                console.log("Дыбыс ойнату бұғатталды. Бұл браузер саясаты. Экранды бір рет басып, әрекетті қайталаңыз.");
+            });
+        }
+    }
+
+    // Кері байланыс қосудың негізгі функциясы
+    function addMagicFeedback(type, emoji, treeId, countId) {
+        // 1. Дыбысты ойнату
+        playMagicSound();
+        
+        // 2. Ұпайды жаңарту
+        scores[`c${type}`]++;
+        document.getElementById(countId).innerText = scores[`c${type}`];
+
+        // 3. Ағашқа сиқырлы элементті (emoji) қосу
+        const treeCrown = document.getElementById(treeId);
+        const el = document.createElement("div");
+        el.className = "item";
+        el.innerHTML = emoji;
+        
+        // Гүлдер/жапырақтар ағаш тәжінің ішінде ғана ретсіз орналасуы үшін
+        // (150px дөңгелектің ішінде, шетінен 15px қашықтықта)
+        const posX = Math.random() * 120 + 15;
+        const posY = Math.random() * 120 + 15;
+        
+        el.style.left = posX + "px";
+        el.style.top = posY + "px";
+        treeCrown.appendChild(el);
+
+        // 4. Жалпы нәтижені жаңарту
+        updateMagicUI();
+    }
+
+    // Нәтиже бөлімін жаңарту функциясы
+    function updateMagicUI() {
+        const total = scores.c1 + scores.c2 + scores.c3;
+        const resText = document.getElementById("result");
+        const progressBar = document.getElementById("bar");
+        const comment = document.getElementById("comment");
+        const details = document.getElementById("details");
+
+        if (total === 0) return;
+
+        // Пайызды есептеу
+        const percent = Math.round((scores.c1 / total) * 100);
+
+        // Мәтіндерді жаңарту
+        resText.innerText = "Білім сапасы: " + percent + "%";
+        progressBar.style.width = percent + "%";
+        details.innerText = `✔ ${scores.c1} | ❓ ${scores.c2} | ✖ ${scores.c3}`;
+
+        // Пайызға байланысты түсті және пікірді өзгерту
+        if (percent >= 80) {
+            comment.innerText = "🌟 Керемет нәтиже! Тақырып толық меңгерілді.";
+            comment.style.color = "#27ae60"; // Жасыл түс
+            document.body.style.background = "linear-gradient(135deg, #e6ffec 0%, #f0fff4 100%)";
+        } else if (percent >= 50) {
+            comment.innerText = "🟡 Жақсы, бірақ кей жерлерді қайталау керек.";
+            comment.style.color = "#f39c12"; // Сарғылт түс
+            document.body.style.background = "linear-gradient(135deg, #fffbe6 0%, #fffdec 100%)";
+        } else {
+            comment.innerText = "🔴 Қосымша түсіндіру қажет.";
+            comment.style.color = "#c0392b"; // Қызыл түс
+            document.body.style.background = "linear-gradient(135deg, #ffe6e6 0%, #fff0f0 100%)";
+        }
+    }
+</script>
+
+</body>
+</html>
